@@ -1,0 +1,13 @@
+[server]
+# Do not ask for an email address on the first start.
+showEmailPrompt = false
+# Only this computer can open the page. A phone connects through "Phone camera" in the dashboard.
+address = "localhost"
+headless = false
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+
+[runner]
+magicEnabled = false

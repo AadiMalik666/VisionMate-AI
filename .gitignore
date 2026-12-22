@@ -1,0 +1,16 @@
+.venv/
+models/huggingface/
+models/whisper/
+models/easyocr/
+models/openvino_cache/
+models/Ultralytics/
+models/*_openvino_model/
+models/*.pt
+models/midas_v21_small.onnx
+models/banknote_net_encoder.h5
+models/download_complete
+data/
+outputs/yolo_val/
+__pycache__/
+.pytest_cache/
+kernel.errors.txt

@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-22",
+  "detection": {
+    "photos": 300,
+    "precision": 0.63,
+    "recall": 0.566,
+    "mAP50": 0.604,
+    "mAP50-95": 0.431,
+    "AP50_per_class": {
+      "person": 0.719,
+      "chair": 0.354,
+      "dining table": 0.408,
+      "bottle": 0.34,
+      "couch": 0.651,
+      "car": 0.607,
+      "laptop": 0.765,
+      "cup": 0.54
+    }
+  },
+  "ocr": {
+    "signs": 12,
+    "CER_clean": 0.0,
+    "read_clean": {
+      "ROOM 204": "ROOM 204",
+      "EXIT": "EXIT",
+      "PUSH": "PUSH",
+      "Computer Lab": "Computer Lab",
+      "No Smoking": "No Smoking",
+      "Library 2nd Floor": "Library 2nd Floor",
+      "Caution Wet Floor": "Caution Wet Floor",
+      "Emergency Exit": "Emergency Exit",
+      "Opening hours 9 to 5": "Opening hours 9 to 5",
+      "Department of Physics": "Department of Physics",
+      "Please keep the door closed": "Please keep the door closed",
+      "Paracetamol 500 mg": "Paracetamol 500 mg"
+    },
+    "CER_degraded": 0.081,
+    "read_degraded": {
+      "ROOM 204": "ROOM 204",
+      "EXIT": "ExiT",
+      "PUSH": "PUSH",
+      "Computer Lab": "Computer Lab",
+      "No Smoking": "No Smoking",
+      "Library 2nd Floor": "Library 2nd Floor",
+      "Caution Wet Floor": "Caution Wet Floor",
+      "Emergency Exit": "Emergency Exit",
+      "Opening hours 9 to 5": "Opening hours 9 to 5",
+      "Department of Physics": "Department of Physics",
+      "Please keep the door closed": "keep the door closed Please",
+      "Paracetamol 500 mg": "Paracetamol 500 mg"
+    }
+  },
+  "speech": {
+    "commands": 10,
+    "WER": 0.0,
+    "understood_correctly": 10,
+    "median_ms": 2457,
+    "heard": {
+      "What is in front of me?": "What is in front of me?",
+      "What is on my left?": "What is on my left?",
+      "Read the text.": "Read the text.",
+      "Describe the scene.": "Describe the scene.",
+      "How much money is this?": "How much money is this?",
+      "Where is the door?": "Where is the door?",
+      "How many people are there?": "How many people are there?",
+      "Is there a chair on my right?": "Is there a chair on my right?",
+      "How far is the table?": "How far is the table?",
+      "What color is the bottle?": "What color is the bottle?"
+    }
+  },
+  "speed_ms": {
+    "depth": 126,
+    "detection": 272,
+    "caption": 3409,
+    "live_loop": 358,
+    "ocr": 9797,
+    "currency": 66,
+    "visual_question": 2614
+  }
+}

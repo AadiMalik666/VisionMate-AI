@@ -1,0 +1,52 @@
+{
+  "test_examples": 4967,
+  "notes": 104,
+  "accuracy_all_currencies": 0.966,
+  "accuracy_PKR": 0.9868,
+  "test_examples_PKR": 227,
+  "notes_PKR": [
+    "10",
+    "100",
+    "1000",
+    "20",
+    "5",
+    "50",
+    "500",
+    "5000"
+  ],
+  "accuracy_INR": 0.9243,
+  "test_examples_INR": 383,
+  "notes_INR": [
+    "1",
+    "10",
+    "100",
+    "1000",
+    "20",
+    "200",
+    "2000",
+    "5",
+    "50",
+    "500"
+  ],
+  "accuracy_USD": 0.947,
+  "test_examples_USD": 321,
+  "notes_USD": [
+    "1",
+    "10",
+    "100",
+    "2",
+    "20",
+    "5",
+    "50"
+  ],
+  "accuracy_EUR": 0.9685,
+  "test_examples_EUR": 381,
+  "notes_EUR": [
+    "10",
+    "100",
+    "20",
+    "200",
+    "5",
+    "50"
+  ]
+}

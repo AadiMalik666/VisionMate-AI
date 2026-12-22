@@ -1,0 +1,13 @@
+{
+  "door": {
+    "photos": 80,
+    "found": 43
+  },
+  "stairs": {
+    "photos": 33,
+    "found": 19
+  },
+  "other_photos": 300,
+  "door_alarms": 2,
+  "stairs_alarms": 0
+}

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>VisionMate AI</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #0b0d12; --panel: #171b24; --line: #394256; --text: #f6f7fb; --soft: #b9c1d3;
+    --signal: #ffd400; --close: #ff6b5e; --near: #ffa63d; --far: #63d38a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--ink); color: var(--text); font: 18px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  /* Start screen */
+  #start {
+    min-height: 100%; max-width: 32rem; margin: 0 auto; display: flex; flex-direction: column;
+    justify-content: center; gap: 1.25rem;
+    padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+  }
+  h1 { font-size: 2.4rem; line-height: 1.1; letter-spacing: -.02em; }
+  #start p { color: var(--soft); }
+  #start .big { min-height: 7rem; font-size: 1.9rem; }
+  label { display: block; font-weight: 600; margin-bottom: .4rem; }
+  input[type=text] {
+    width: 100%; min-height: 3.5rem; padding: 0 1rem; border-radius: .75rem;
+    border: 2px solid var(--line); background: var(--panel);
+  }
+  #code { font-size: 1.5rem; letter-spacing: .2em; text-transform: uppercase; }
+  #startMessage { color: var(--signal); font-weight: 600; min-height: 1.4em; }
+
+  /* Assistant */
+  #main {
+    height: 100vh; height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: .6rem;
+    padding: env(safe-area-inset-top) max(.6rem, env(safe-area-inset-right)) max(.6rem, env(safe-area-inset-bottom)) max(.6rem, env(safe-area-inset-left));
+  }
+  #view { position: relative; min-height: 0; overflow: hidden; border-radius: 0 0 1rem 1rem; background: #000; }
+  #view video, #view img, #view canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #badge {
+    position: absolute; top: .6rem; left: .6rem; padding: .25rem .7rem; border-radius: 1rem;
+    background: rgba(11, 13, 18, .82); font-size: .9rem; font-weight: 600;
+  }
+  #answer {
+    max-height: 26vh; overflow: auto; padding: .7rem .9rem; border-radius: .9rem;
+    background: var(--panel); font-size: 1.3rem; line-height: 1.35;
+  }
+  #answer.urgent { background: var(--close); color: #1a0502; font-weight: 700; }
+  #asked { display: block; color: var(--soft); font-size: 1rem; }
+  #controls { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .big {
+    min-height: 4.6rem; padding: .4rem; border: 0; border-radius: 1rem;
+    background: var(--signal); color: #171300; font-size: 1.35rem; font-weight: 700;
+  }
+  .plain { background: var(--panel); color: var(--text); border: 2px solid var(--line); }
+  #ask { grid-column: 1 / -1; min-height: 5.4rem; font-size: 1.6rem; }
+  #ask.listening { background: var(--close); color: #1a0502; }
+  .big:active { transform: scale(.98); }
+  .big[aria-disabled=true] { opacity: .55; }
+  #small { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6rem; }
+  #small button {
+    min-height: 3.2rem; border-radius: .8rem; border: 2px solid var(--line);
+    background: transparent; font-size: 1rem; font-weight: 600;
+  }
+  #small [aria-pressed=true] { background: var(--text); color: var(--ink); border-color: var(--text); }
+
+  dialog {
+    width: min(92vw, 30rem); margin: auto; padding: 1.25rem; border: 2px solid var(--line);
+    border-radius: 1rem; background: var(--ink); color: var(--text);
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, .7); }
+  dialog h2 { margin-bottom: 1rem; }
+  dialog .field { margin-bottom: 1.1rem; }
+  dialog input[type=range] { width: 100%; min-height: 2.5rem; accent-color: var(--signal); }
+  dialog .check { display: flex; gap: .8rem; align-items: center; min-height: 3rem; font-weight: 600; }
+  dialog input[type=checkbox] { width: 1.7rem; height: 1.7rem; accent-color: var(--signal); flex: none; }
+  dialog .note { color: var(--soft); font-size: .95rem; margin-bottom: 1.1rem; }
+  dialog .big { width: 100%; }
+  dialog form .big { margin-top: .6rem; }
+
+  @media (orientation: landscape) and (max-height: 600px), (min-width: 900px) {
+    #main { grid-template-columns: minmax(0, 1.4fr) minmax(19rem, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding-top: max(.6rem, env(safe-area-inset-top)); }
+    #view { border-radius: 1rem; }
+    #answer { grid-column: 1; max-height: 38vh; }
+    #controls { grid-column: 2; grid-row: 1 / -1; grid-template-rows: 1.3fr 1fr 1fr auto; }
+    #controls .big { min-height: 0; }
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    #answer { font-size: 1.1rem; }
+  }
+  @media (max-height: 640px) and (orientation: portrait) {
+    .big { min-height: 3.6rem; font-size: 1.15rem; } #ask { min-height: 4rem; font-size: 1.3rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .big:active { transform: none; } }
+</style>
+</head>
+<body>
+
+<section id="start">
+  <h1>VisionMate AI</h1>
+  <p>Point the camera ahead. The assistant tells you what is there.</p>
+  <div id="codeField" hidden>
+    <label for="code">Code shown on the laptop</label>
+    <input id="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  </div>
+  <button id="startButton" class="big">Start</button>
+  <p id="startMessage" role="status"></p>
+  <p>This is a prototype. It can miss things. Keep using your cane or guide dog.</p>
+</section>
+
+<main id="main" hidden>
+  <div id="view">
+    <video id="video" playsinline muted autoplay aria-hidden="true"></video>
+    <img id="still" alt="" hidden>
+    <canvas id="overlay" aria-hidden="true"></canvas>
+    <div id="badge" aria-hidden="true">Starting</div>
+  </div>
+  <div id="answer"><span id="asked"></span><span id="answerText">Ready.</span></div>
+  <div id="controls">
+    <button id="ask" class="big">Ask a question</button>
+    <button class="big plain" data-action="describe">Describe</button>
+    <button class="big plain" data-action="read">Read text</button>
+    <button class="big plain" data-action="note">Which note?</button>
+    <button id="stop" class="big plain">Stop talking</button>
+    <div id="small">
+      <button id="live" aria-pressed="true">Announce</button>
+      <button id="torch" aria-pressed="false" hidden>Light</button>
+      <button id="photo" hidden>Take photo</button>
+      <button id="more">More</button>
+    </div>
+  </div>
+  <div id="speechless" class="sr" aria-live="assertive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+</main>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">More</h2>
+  <form id="typeForm" class="field">
+    <label for="typed">Type a question</label>
+    <input id="typed" type="text" placeholder="Where is the door?" autocomplete="off">
+    <button class="big">Ask</button>
+  </form>
+  <div class="field">
+    <label for="rate">Speaking speed</label>
+    <input id="rate" type="range" min="0.6" max="2" step="0.1">
+  </div>
+  <label class="check"><input id="reader" type="checkbox"> Speak through VoiceOver or TalkBack</label>
+  <p class="note">Turn this on if your phone's screen reader is active, so that you do not hear two voices.</p>
+  <button id="closeSettings" class="big plain">Close</button>
+</dialog>
+
+<input id="file" type="file" accept="image/*" capture="environment" hidden>
+<canvas id="grab" hidden></canvas>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get: (k, d) => { try { return localStorage.getItem("vm." + k) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem("vm." + k, v); } catch { /* private mode */ } },
+};
+const video = $("video"), still = $("still"), overlay = $("overlay"), grab = $("grab");
+const client = Math.random().toString(36).slice(2) + Date.now().toString(36);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let code = store.get("code", "");
+const fromLink = new URLSearchParams(location.hash.slice(1)).get("k");
+if (fromLink) {
+  code = fromLink; store.set("code", code);
+  history.replaceState(null, "", location.pathname);  // keep it out of the address bar
+}
+let stream = null, stillReady = false, busy = false, liveOn = true, connected = true, started = false;
+let useReader = store.get("reader", "0") === "1";
+let rate = Number(store.get("rate", "1")) || 1;
+
+/* ---- voice ---- */
+let speaking = false, speechTurn = 0;
+function speak(text, important) {
+  if (!text) return;
+  if (useReader) { $("speechless").textContent = ""; setTimeout(() => $("speechless").textContent = text, 80); return; }
+  if (!window.speechSynthesis) return;
+  if (speaking && !important) return;             // an old description is worse than none
+  const turn = ++speechTurn;
+  speechSynthesis.cancel();
+  const words = new SpeechSynthesisUtterance(text);
+  words.lang = "en-US"; words.rate = rate;
+  words.onend = words.onerror = () => { if (turn === speechTurn) speaking = false; };
+  speaking = true;
+  window.vmWords = words;                         // keeps it from being cleaned up mid-sentence
+  // Some Android versions swallow speech that directly follows cancel().
+  // The very first sentence must start directly in the tap, or iPhones stay silent.
+  if (started) setTimeout(() => { if (turn === speechTurn) speechSynthesis.speak(words); }, 60);
+  else speechSynthesis.speak(words);
+  setTimeout(() => { if (turn === speechTurn) speaking = false; }, 4000 + text.length * 110 / rate);
+}
+function hush() {
+  speechTurn++; speaking = false;
+  window.speechSynthesis?.cancel(); $("speechless").textContent = "";
+}
+let sound = null;
+function beep(frequency) {
+  try {
+    const osc = sound.createOscillator(), gain = sound.createGain();
+    osc.frequency.value = frequency; gain.gain.value = 0.15;
+    osc.connect(gain).connect(sound.destination); osc.start(); osc.stop(sound.currentTime + 0.12);
+  } catch { /* sound is a bonus here */ }
+}
+const buzz = pattern => navigator.vibrate?.(pattern);   // Android only
+
+/* ---- laptop ---- */
+class ApiError extends Error { constructor(message, status) { super(message); this.status = status; } }
+async function api(name, body, seconds = 90) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), seconds * 1000);
+  let reply;
+  try {
+    reply = await fetch("/api/" + name, {
+      method: body ? "POST" : "GET", signal: stop.signal, cache: "no-store",
+      headers: { "X-Code": code, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch { throw new ApiError("I cannot reach the laptop.", 0); }
+  finally { clearTimeout(timer); }
+  const data = await reply.json().catch(() => ({}));
+  if (!reply.ok) throw new ApiError(data.error || "That did not work.", reply.status);
+  return data;
+}
+
+/* ---- camera ---- */
+async function openCamera() {
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null;
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("no camera access");
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+  });
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  video.hidden = false; still.hidden = true; stillReady = false;
+  const track = stream.getVideoTracks()[0];
+  $("torch").hidden = !track.getCapabilities?.().torch;
+  $("torch").setAttribute("aria-pressed", "false");
+}
+function cameraWorks() {
+  const track = stream?.getVideoTracks()[0];
+  return !!track && track.readyState === "live" && !track.muted && video.videoWidth > 0;
+}
+function picture(longest, quality) {
+  const source = cameraWorks() ? video : stillReady ? still : null;
+  if (!source) return null;
+  const w = source.videoWidth || source.naturalWidth, h = source.videoHeight || source.naturalHeight;
+  const k = Math.min(1, longest / Math.max(w, h));
+  grab.width = Math.round(w * k); grab.height = Math.round(h * k);
+  grab.getContext("2d").drawImage(source, 0, 0, grab.width, grab.height);
+  return grab.toDataURL("image/jpeg", quality);
+}
+function drawBoxes(objects) {
+  const box = $("view").getBoundingClientRect(), ratio = Math.min(devicePixelRatio || 1, 2);
+  overlay.width = box.width * ratio; overlay.height = box.height * ratio;
+  const pen = overlay.getContext("2d");
+  pen.scale(ratio, ratio);
+  const source = still.hidden ? video : still;
+  const w = source.videoWidth || source.naturalWidth, h = source.videoHeight || source.naturalHeight;
+  if (!w) return;
+  const k = Math.min(box.width / w, box.height / h), ox = (box.width - w * k) / 2, oy = (box.height - h * k) / 2;
+  const css = getComputedStyle(document.documentElement);
+  pen.font = "600 14px system-ui, sans-serif"; pen.lineWidth = 3; pen.textBaseline = "top";
+  for (const o of objects) {
+    const [x1, y1, x2, y2] = o.box, x = ox + x1 * w * k, y = oy + y1 * h * k;
+    pen.strokeStyle = pen.fillStyle = css.getPropertyValue("--" + o.proximity).trim() || "#fff";
+    pen.strokeRect(x, y, (x2 - x1) * w * k, (y2 - y1) * h * k);
+    const name = o.label + (o.distance ? ` ~${o.distance} m` : ""), width = pen.measureText(name).width + 10;
+    pen.fillRect(x, Math.max(0, y - 20), width, 20);
+    pen.fillStyle = "#0b0d12"; pen.fillText(name, x + 5, Math.max(0, y - 20) + 2);
+  }
+}
+
+/* ---- showing answers ---- */
+function show(text, { asked = "", urgent = false } = {}) {
+  $("asked").textContent = asked ? `You asked: ${asked}` : "";
+  $("answerText").textContent = text;
+  $("answer").classList.toggle("urgent", urgent);
+  $("answer").scrollTop = 0;
+}
+const badge = text => { $("badge").textContent = text; };
+function lost(error) {
+  if (error.status === 401) { location.reload(); store.set("code", ""); return; }
+  if (error.status === 0 && connected) {
+    connected = false; badge("No connection");
+    show(error.message + " Check that both are in the same Wi-Fi.", { urgent: true });
+    speak("I lost the connection to the laptop.", true);
+  }
+}
+function found() {
+  if (!connected) { connected = true; show("Connected again."); speak("Connected again.", true); }
+}
+
+/* ---- tasks ---- */
+async function run(action, extra = {}) {
+  if (busy) { speak("Still working. Please wait.", false); return; }
+  busy = true;
+  document.querySelectorAll("[data-action], #ask").forEach(b => b.setAttribute("aria-disabled", "true"));
+  try {
+    if (!cameraWorks() && !stillReady) await openCamera().catch(() => {});
+    const image = picture(action === "read" ? 1600 : 1280, 0.85);
+    if (!image) { show("There is no picture. Allow the camera, or take a photo."); speak($("answerText").textContent, true); return; }
+    badge("Working"); show("One moment.");
+    if (action !== "ask" || !extra.audio) speak("One moment.", true);
+    const reply = await api(action, { image, client, ...extra });
+    found();
+    if (reply.text) { show(reply.text, { asked: reply.question }); speak(reply.text, true); }
+    else { show("Stopped."); hush(); }
+  } catch (error) {
+    lost(error);
+    if (error.status) { show(error.message); speak(error.message, true); }
+  } finally {
+    busy = false;
+    badge(!connected ? "No connection" : cameraWorks() ? "Looking" : stillReady ? "Photo" : "No camera");
+    document.querySelectorAll("[data-action], #ask").forEach(b => b.removeAttribute("aria-disabled"));
+  }
+}
+
+let pausedBy = "";
+const PAUSED = {
+  laptop: "Paused. The laptop is using its own camera. Choose Phone camera on the laptop to continue.",
+  other: "Paused. Another phone is connected to the laptop.",
+};
+async function liveLoop() {
+  for (;;) {
+    const image = !busy && !recording && !document.hidden && cameraWorks() ? picture(960, 0.7) : null;
+    if (!image) { await sleep(150); continue; }
+    try {
+      const reply = await api("look", { image, client, announce: liveOn, speaking }, 20);
+      found();
+      if (busy || recording) continue;
+      if (reply.paused === "busy") { badge("Waiting"); await sleep(300); continue; }
+      if (reply.paused) {
+        drawBoxes([]); badge("Paused");
+        if (pausedBy !== reply.paused) { pausedBy = reply.paused; show(PAUSED[pausedBy]); speak(PAUSED[pausedBy], true); }
+        await sleep(1200); continue;
+      }
+      if (pausedBy) { pausedBy = ""; show("Phone camera is on."); speak("Phone camera is on.", true); }
+      drawBoxes(reply.objects);
+      badge(reply.objects.length === 1 ? "1 object" : `${reply.objects.length} objects`);
+      if (reply.text && liveOn && (reply.urgent || !speaking)) {
+        show(reply.text, { urgent: reply.urgent });
+        if (reply.urgent) buzz([120, 60, 120]);
+        speak(reply.text, reply.urgent);
+      }
+    } catch (error) { lost(error); await sleep(error.status ? 800 : 2000); }
+  }
+}
+
+/* ---- asking by voice ---- */
+let recording = null;
+function wav(chunks, sampleRate) {
+  const samples = chunks.reduce((n, c) => n + c.length, 0), view = new DataView(new ArrayBuffer(44 + samples * 2));
+  const word = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  word(0, "RIFF"); view.setUint32(4, 36 + samples * 2, true); word(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true); word(36, "data"); view.setUint32(40, samples * 2, true);
+  let at = 44;
+  for (const c of chunks) for (const v of c) { view.setInt16(at, Math.max(-1, Math.min(1, v)) * 32767, true); at += 2; }
+  const bytes = new Uint8Array(view.buffer);
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
+}
+async function recordQuestion() {
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  await sound.resume();
+  const input = sound.createMediaStreamSource(mic), tap = sound.createScriptProcessor(4096, 1, 1);
+  const chunks = [], noise = [], step = 4096 / sound.sampleRate;
+  let heard = false, quiet = 0, time = 0, spoken = 0;
+  beep(880); buzz(60);
+  await new Promise(done => {
+    recording = { finish: done };
+    tap.onaudioprocess = event => {
+      const data = new Float32Array(event.inputBuffer.getChannelData(0));
+      time += step;
+      if (time < 0.25) return;                        // our own beep
+      chunks.push(data);
+      const level = Math.sqrt(data.reduce((s, v) => s + v * v, 0) / data.length);
+      if (noise.length < 3) { noise.push(level); return; }
+      const limit = Math.max(0.008, [...noise].sort((a, b) => a - b)[1] * 2.5);
+      if (level > limit) { heard = true; quiet = 0; } else if (heard) quiet += step;
+      if (heard) spoken += step;
+      if (quiet > 1.0 || spoken > 9 || (!heard && time > 6)) done();
+    };
+    input.connect(tap); tap.connect(sound.destination);
+  });
+  tap.onaudioprocess = null; input.disconnect(); tap.disconnect();
+  mic.getTracks().forEach(t => t.stop());             // gives the loudspeaker back on iPhone
+  recording = null; beep(660);
+  return chunks.length ? wav(chunks, sound.sampleRate) : null;
+}
+async function askByVoice() {
+  if (recording?.finish) { recording.finish(); return; }
+  if (busy || recording) { speak("Still working. Please wait.", false); return; }
+  recording = {}; hush();
+  const button = $("ask");
+  button.classList.add("listening"); button.textContent = "Listening. Tap when done"; badge("Listening");
+  let audio = null, problem = "";
+  try { audio = await recordQuestion(); }
+  catch { problem = "I cannot use the microphone. Allow it in the browser, or type the question under More."; }
+  recording = null;
+  button.classList.remove("listening"); button.textContent = "Ask a question";
+  if (stream && !cameraWorks()) await openCamera().catch(() => {});   // iPhone may stop it
+  if (audio) await run("ask", { audio });
+  else { problem ||= "I did not hear a question. Please try again."; show(problem); speak(problem, true); }
+}
+
+/* ---- start ---- */
+async function begin() {
+  const message = text => { $("startMessage").textContent = text; };
+  if (!$("codeField").hidden) code = $("code").value.trim().toUpperCase();
+  if (!code) { $("codeField").hidden = false; $("code").focus(); message("Enter the code from the laptop."); return; }
+  $("startButton").disabled = true;
+  // Phones allow speech and sound only when they begin with a tap, so begin here.
+  try { sound ??= new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); }
+  catch { /* only beeps and voice questions need it */ }
+  speak("Starting.", true);
+  try {
+    for (;;) {
+      const { ready } = await api("status", null, 15);
+      if (ready) break;
+      message("The laptop is loading the AI models. This takes about half a minute.");
+      await sleep(1500);
+    }
+    store.set("code", code);
+  } catch (error) {
+    $("startButton").disabled = false;
+    if (error.status === 401) {
+      store.set("code", ""); $("codeField").hidden = false; $("code").value = ""; $("code").focus();
+      message("That code is not right. Use the one on the laptop screen.");
+    } else message(error.message + " Check that both are in the same Wi-Fi.");
+    speak($("startMessage").textContent, true);
+    return;
+  }
+  let greeting = "Ready. Point the camera ahead.";
+  try { await openCamera(); }
+  catch {
+    $("photo").hidden = false; badge("No camera");
+    greeting = "The camera is not allowed. Use Take photo instead, or allow the camera and open the page again.";
+  }
+  $("start").hidden = true; $("main").hidden = false; started = true;
+  show(greeting); speak(greeting, true);
+  keepAwake(); liveLoop();
+}
+let awake = null;
+async function keepAwake() { try { awake = await navigator.wakeLock?.request("screen"); } catch { /* not supported */ } }
+
+$("startButton").onclick = begin;
+$("code").onkeydown = e => { if (e.key === "Enter") begin(); };
+$("ask").onclick = askByVoice;
+document.querySelectorAll("[data-action]").forEach(b => b.onclick = () => run(b.dataset.action));
+$("stop").onclick = () => { hush(); show("Stopped."); };
+$("live").onclick = () => {
+  liveOn = !liveOn; $("live").setAttribute("aria-pressed", liveOn);
+  speak(liveOn ? "Announcements on." : "Announcements off.", true);
+};
+$("torch").onclick = async () => {
+  const on = $("torch").getAttribute("aria-pressed") !== "true";
+  try {
+    await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] });
+    $("torch").setAttribute("aria-pressed", on); speak(on ? "Light on." : "Light off.", true);
+  } catch { speak("The light does not work on this phone.", true); }
+};
+$("photo").onclick = () => $("file").click();
+$("file").onchange = () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  still.onload = () => { stillReady = true; still.hidden = false; video.hidden = true; drawBoxes([]); run("describe"); };
+  still.onerror = () => speak("This photo could not be opened.", true);
+  still.src = URL.createObjectURL(file); $("file").value = "";
+};
+$("more").onclick = () => { $("rate").value = rate; $("reader").checked = useReader; $("settings").showModal(); };
+$("closeSettings").onclick = () => $("settings").close();
+$("rate").onchange = () => { rate = Number($("rate").value); store.set("rate", rate); speak("This is my speaking speed.", true); };
+$("reader").onchange = () => { hush(); useReader = $("reader").checked; store.set("reader", useReader ? "1" : "0"); speak("Changed.", true); };
+$("typeForm").onsubmit = e => {
+  e.preventDefault();
+  const question = $("typed").value.trim();
+  if (question) { $("settings").close(); $("typed").value = ""; run("ask", { question }); }
+};
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden) { recording?.finish?.(); hush(); return; }
+  if (!started) return;
+  keepAwake();
+  if (stream) { await sleep(300); if (!cameraWorks()) await openCamera().catch(() => badge("No camera")); }
+});
+if (!code) $("codeField").hidden = false;
+</script>
+</body>
+</html>

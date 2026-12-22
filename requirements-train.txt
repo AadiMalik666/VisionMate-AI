@@ -1,0 +1,8 @@
+# Only needed to retrain the banknote classifier, run the tests or run the evaluation.
+keras==3.16.0
+h5py==3.16.0
+onnx==1.24.0
+onnxscript==0.7.2
+pyarrow==26.0.1
+jiwer==4.0.0
+pytest==9.2.0
