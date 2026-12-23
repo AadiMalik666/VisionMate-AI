@@ -137,3 +137,7 @@ YOLO: [Ultralytics](https://github.com/ultralytics/ultralytics) (AGPL-3.0) ·
 
 The AGPL licence of Ultralytics is fine for coursework. A closed commercial product would
 need a different licence from them.
+
+## Team
+
+Built by Abdul Ahad Razaq as an Artificial Intelligence lab project at Bahria University, Islamabad.
